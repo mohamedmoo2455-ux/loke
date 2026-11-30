@@ -137,7 +137,7 @@
       <h1 class="text-2xl font-extrabold bg-gradient-to-l from-amber-200 via-rose-200 to-white bg-clip-text text-transparent mb-2">
         عالمنا الصغير
       </h1>
-      <p class="text-sm text-rose-100/80 mb-6">اكتبي التاريخ اللي بدأت فيه حكايتنا 🤍</p>
+      <p class="text-sm text-rose-100/80 mb-6">اكتبي التاريخ الي بتحبي🤍</p>
 
       <div class="grid grid-cols-3 gap-3 mb-5" dir="ltr">
         <div>
@@ -177,7 +177,7 @@
         </div>
         <div class="truncate">
           <p class="text-[10px] text-amber-200/80 font-semibold">شغالة عشانك دلوقتي</p>
-          <p id="song-title-display" class="text-sm font-bold text-white truncate">أحمد بتشان - قابلتك امتى 🎵</p>
+          <p id="song-title-display" class="text-sm font-bold text-white truncate"> تامر حسني- بحبك</p>
         </div>
       </div>
       <button id="play-pause-btn" onclick="toggleMusic()"
@@ -298,9 +298,10 @@
     // ⚙️ بياناتك كلها جاهزة هنا
     // =========================================================================
     const CONFIG = {
-      secretDate: { day: 14, month: 11, year: 2024 },
+      secretDate: { day: 14, month: 11, year: 2024 }, // ده تاريخ الباسورد (سيبه زي ما هو)
+      counterStartDate: { day: 10, month: 9, year: 2016 }, // ده تاريخ العداد (عدّله لبداية معرفتكم)
 
-      songTitle: "أحمد بتشان - قابلتك امتى 🎵",
+      songTitle: "تامر حسني - بحبك🎵",
       youtubeVideoId: "Dzbded6Hlb4",
 
       firstDate: {
@@ -450,7 +451,7 @@
     renderMemory(0);
 
     function updateLoveCounter() {
-      const start = new Date(CONFIG.secretDate.year, CONFIG.secretDate.month - 1, CONFIG.secretDate.day);
+      const start = new Date(CONFIG.counterStartDate.year, CONFIG.counterStartDate.month - 1, CONFIG.counterStartDate.day);
       const now = new Date();
       const diff = Math.max(0, now - start);
 
