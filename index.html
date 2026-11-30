@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حكايتنا ✨</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <!-- Arabic Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      color: #fff5f7;
+      overflow-x: hidden;
+      background: linear-gradient(-45deg, #1b0b2e, #3b0d2c, #241038, #4a1530, #1e1338);
+      background-size: 400% 400%;
+      animation: auroraBG 16s ease infinite;
+    }
+
+    @keyframes auroraBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .font-letter { font-family: 'Amiri', serif; }
+
+    #magic-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .glass-magic {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 210, 225, 0.18);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    .glow-border {
+      position: relative;
+      background: linear-gradient(135deg, #fb7185, #fbbf24, #c084fc, #f43f5e);
+      background-size: 300% 300%;
+      animation: borderFlow 6s ease infinite;
+      padding: 3px;
+    }
+    @keyframes borderFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .disc-spin { animation: spinSlow 6s linear infinite; }
+    .disc-paused { animation-play-state: paused; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake { animation: shake 0.4s ease-in-out; }
+
+    .cursor-blink {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background-color: #fbbf24;
+      vertical-align: middle;
+      margin-right: 4px;
+      animation: blink 0.8s infinite;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    .polaroid-card {
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+      touch-action: pan-y;
+    }
+    .polaroid-exit-left {
+      transform: translateX(-130%) rotate(-18deg) !important;
+      opacity: 0 !important;
+    }
+    .polaroid-exit-right {
+      transform: translateX(130%) rotate(18deg) !important;
+      opacity: 0 !important;
+    }
+
+    .sparkle-dot {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      border-radius: 50%;
+      animation: sparkleFade 0.9s forwards ease-out;
+    }
+    @keyframes sparkleFade {
+      0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-slow { animation: floatSlow 3.5s ease-in-out infinite; }
+  </style>
+</head>
+<body class="min-h-screen relative selection:bg-rose-400/30 selection:text-amber-100">
+
+  <!-- كانفس النجوم والفوانيس المضيئة -->
+  <canvas id="magic-canvas"></canvas>
+
+  <!-- مشغل يوتيوب مخفي في الخلفية -->
+  <div class="fixed bottom-0 left-0 w-1 h-1 opacity-0 pointer-events-none overflow-hidden">
+    <div id="yt-player"></div>
+  </div>
+
+  <!-- ==================== 1. شاشة القفل السحرية ==================== -->
+  <section id="lock-screen" class="fixed inset-0 z-50 flex items-center justify-center p-5 backdrop-blur-md bg-black/30 transition-all duration-700">
+    <div id="lock-card" class="glass-magic w-full max-w-sm rounded-[2rem] p-7 text-center relative overflow-hidden">
+      <div class="w-20 h-20 mx-auto mb-5 rounded-full bg-gradient-to-tr from-rose-500/30 to-amber-300/30 border border-amber-200/30 flex items-center justify-center text-3xl shadow-lg shadow-rose-500/20 float-slow">
+        ✨
+      </div>
+
+      <h1 class="text-2xl font-extrabold bg-gradient-to-l from-amber-200 via-rose-200 to-white bg-clip-text text-transparent mb-2">
+        عالمنا الصغير
+      </h1>
+      <p class="text-sm text-rose-100/80 mb-6">اكتبي التاريخ اللي بدأت فيه حكايتنا 🤍</p>
+
+      <div class="grid grid-cols-3 gap-3 mb-5" dir="ltr">
+        <div>
+          <label class="block text-xs text-amber-200/80 mb-1.5 font-semibold">اليوم</label>
+          <input id="input-day" type="number" min="1" max="31" placeholder="DD"
+            class="w-full text-center text-lg font-bold bg-white/10 border border-white/20 rounded-2xl py-3 text-white placeholder-white/30 focus:outline-none focus:border-amber-300 focus:bg-white/15 transition" />
+        </div>
+        <div>
+          <label class="block text-xs text-amber-200/80 mb-1.5 font-semibold">الشهر</label>
+          <input id="input-month" type="number" min="1" max="12" placeholder="MM"
+            class="w-full text-center text-lg font-bold bg-white/10 border border-white/20 rounded-2xl py-3 text-white placeholder-white/30 focus:outline-none focus:border-amber-300 focus:bg-white/15 transition" />
+        </div>
+        <div>
+          <label class="block text-xs text-amber-200/80 mb-1.5 font-semibold">السنة</label>
+          <input id="input-year" type="number" min="2000" max="2030" placeholder="YYYY"
+            class="w-full text-center text-lg font-bold bg-white/10 border border-white/20 rounded-2xl py-3 text-white placeholder-white/30 focus:outline-none focus:border-amber-300 focus:bg-white/15 transition" />
+        </div>
+      </div>
+
+      <p id="error-msg" class="text-xs text-amber-300 min-h-[18px] mb-4 opacity-0 transition-opacity font-semibold"></p>
+
+      <button onclick="unlockSite()"
+        class="w-full py-3.5 rounded-2xl bg-gradient-to-l from-rose-500 via-pink-500 to-amber-500 hover:brightness-110 text-white font-bold shadow-xl shadow-rose-500/30 active:scale-95 transition">
+        افتحي الهدية 🎁✨
+      </button>
+    </div>
+  </section>
+
+  <!-- ==================== 2. المحتوى الرئيسي ==================== -->
+  <main id="main-content" class="hidden relative z-10 max-w-md mx-auto px-5 pt-24 pb-24 space-y-16 opacity-0 transition-opacity duration-1000">
+
+    <!-- مشغل الأغنية العائم بأسطوانة بتلف -->
+    <div id="music-player" class="fixed top-4 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-md glass-magic rounded-full px-3.5 py-2 flex items-center justify-between">
+      <div class="flex items-center gap-3 overflow-hidden">
+        <div id="music-disc" class="w-10 h-10 rounded-full bg-gradient-to-tr from-rose-500 via-amber-300 to-purple-500 p-[2px] disc-spin disc-paused shrink-0">
+          <div class="w-full h-full rounded-full bg-[#1f0d2b] flex items-center justify-center text-xs">🎵</div>
+        </div>
+        <div class="truncate">
+          <p class="text-[10px] text-amber-200/80 font-semibold">شغالة عشانك دلوقتي</p>
+          <p id="song-title-display" class="text-sm font-bold text-white truncate">أحمد بتشان - قابلتك امتى 🎵</p>
+        </div>
+      </div>
+      <button id="play-pause-btn" onclick="toggleMusic()"
+        class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center text-white shrink-0 active:scale-90 transition">
+        ▶
+      </button>
+    </div>
+
+    <!-- عدّاد حبنا لايف -->
+    <section class="glass-magic rounded-3xl p-5 text-center space-y-3">
+      <p class="text-xs font-bold text-amber-200 tracking-wide">✨ كل ثانية معاكي بتفرق ✨</p>
+      <div class="grid grid-cols-4 gap-2" dir="ltr">
+        <div class="bg-white/10 rounded-2xl py-2.5 px-1 border border-white/10">
+          <span id="c-days" class="block text-xl font-extrabold text-white">0</span>
+          <span class="text-[10px] text-rose-200">يوم</span>
+        </div>
+        <div class="bg-white/10 rounded-2xl py-2.5 px-1 border border-white/10">
+          <span id="c-hours" class="block text-xl font-extrabold text-white">0</span>
+          <span class="text-[10px] text-rose-200">ساعة</span>
+        </div>
+        <div class="bg-white/10 rounded-2xl py-2.5 px-1 border border-white/10">
+          <span id="c-mins" class="block text-xl font-extrabold text-white">0</span>
+          <span class="text-[10px] text-rose-200">دقيقة</span>
+        </div>
+        <div class="bg-white/10 rounded-2xl py-2.5 px-1 border border-white/10">
+          <span id="c-secs" class="block text-xl font-extrabold text-amber-300">0</span>
+          <span class="text-[10px] text-rose-200">ثانية</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- الفصل الأول: أكتر صورة بحبها -->
+    <section class="text-center space-y-5">
+      <span class="inline-block px-4 py-1.5 rounded-full text-xs font-bold bg-amber-400/15 text-amber-200 border border-amber-300/30">
+        الفصل الأول • البداية ✨
+      </span>
+      <h2 id="first-date-title" class="text-2xl font-black bg-gradient-to-l from-amber-100 via-white to-rose-200 bg-clip-text text-transparent">
+        اكتر صوره بحبها ✨
+      </h2>
+
+      <div class="glow-border rounded-[2rem] shadow-2xl shadow-rose-900/40">
+        <div class="overflow-hidden rounded-[1.85rem] aspect-[4/5] bg-black/40">
+          <img id="first-date-img" src="" alt="أكتر صورة بحبها" class="w-full h-full object-cover" />
+        </div>
+      </div>
+
+      <div class="glass-magic rounded-3xl p-5 text-right leading-relaxed text-rose-50 text-base min-h-[100px]">
+        <span id="typewriter-text"></span><span class="cursor-blink"></span>
+      </div>
+    </section>
+
+    <!-- الفصل الثاني: كروت الصور (دوس أو اسحب يمين وشمال) -->
+    <section class="text-center space-y-5">
+      <span class="inline-block px-4 py-1.5 rounded-full text-xs font-bold bg-rose-400/15 text-rose-200 border border-rose-300/30">
+        أحلى ذكرياتنا 📸
+      </span>
+      <h2 class="text-xl font-extrabold text-white">اسحبي الصورة أو دوسي عليها ✨</h2>
+
+      <div class="relative h-[440px] flex items-center justify-center">
+        <div class="absolute w-full max-w-[310px] h-[395px] bg-white/10 border border-white/20 rounded-3xl rotate-6 scale-95 pointer-events-none"></div>
+        <div class="absolute w-full max-w-[310px] h-[395px] bg-white/10 border border-white/20 rounded-3xl -rotate-3 scale-95 pointer-events-none"></div>
+
+        <div id="polaroid-card" onclick="nextMemory('left')"
+          class="polaroid-card cursor-pointer select-none relative w-full max-w-[310px] bg-gradient-to-b from-[#fffdf9] to-[#fff4f6] text-zinc-900 p-3.5 pb-6 rounded-3xl shadow-2xl shadow-black/40">
+          <div class="w-full h-[285px] overflow-hidden rounded-2xl bg-rose-100 mb-3.5 shadow-inner">
+            <img id="memory-img" src="" alt="ذكرى" class="w-full h-full object-cover pointer-events-none" />
+          </div>
+          <p id="memory-caption" class="text-sm font-bold text-zinc-800 px-1 leading-snug"></p>
+          <p id="memory-counter" class="text-[11px] text-rose-500 mt-2 font-bold"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- الفصل الثالث: زرار جرعة الطاقة -->
+    <section class="glass-magic rounded-[2rem] p-6 text-center space-y-4">
+      <div class="text-4xl float-slow">🌟🤍</div>
+      <h3 class="text-lg font-extrabold text-white">لما تحسي إن الدنيا ضغطاكي</h3>
+      <p class="text-xs text-rose-100/80">دوسي هنا.. سبتلك شوية كلام يفرح قلبك في أي وقت</p>
+
+      <div id="boost-box" class="hidden bg-gradient-to-l from-rose-500/20 to-amber-400/20 border border-amber-200/30 rounded-2xl p-4 text-amber-50 text-sm font-bold leading-relaxed">
+      </div>
+
+      <button onclick="showBoost()"
+        class="px-7 py-3.5 rounded-2xl bg-gradient-to-l from-amber-300 via-rose-300 to-pink-300 text-[#2b0b29] font-extrabold text-sm hover:brightness-110 active:scale-95 transition shadow-lg shadow-amber-500/20">
+        جرعة طاقة سريعة ⚡✨
+      </button>
+    </section>
+
+    <!-- الفصل الرابع: الظرف السحري (الرسالة الأخيرة) -->
+    <section class="text-center space-y-5 pt-2">
+      <h2 class="text-xl font-extrabold text-white">وفي الآخر.. رسالة من قلبي ليكي 💌</h2>
+
+      <div id="envelope-wrapper" onclick="openLetter()"
+        class="cursor-pointer mx-auto w-full max-w-[310px] h-52 glass-magic rounded-3xl relative overflow-hidden flex flex-col items-center justify-center group hover:border-amber-300/50 transition">
+        <div class="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-rose-400/25 to-transparent border-b border-white/15"></div>
+        <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-rose-500 to-amber-400 flex items-center justify-center text-2xl shadow-xl shadow-rose-500/40 group-hover:scale-110 transition z-10 float-slow">
+          💌
+        </div>
+        <p class="text-sm text-amber-100 font-bold mt-4 z-10">دوسي هنا عشان تفتحي الرسالة ✨</p>
+      </div>
+
+      <div id="letter-paper" class="hidden bg-gradient-to-b from-[#fffaf2] to-[#fff1f4] text-zinc-800 rounded-3xl p-7 text-right shadow-2xl border-2 border-amber-300/60 space-y-4">
+        <div class="flex items-center justify-between border-b border-rose-900/10 pb-3">
+          <span class="text-xs font-extrabold text-rose-600">رسالة خاصة جداً</span>
+          <span class="text-xl">🌹✨</span>
+        </div>
+        <p id="final-letter-text" class="font-letter text-xl leading-loose whitespace-pre-line text-zinc-800"></p>
+        <div class="pt-4 border-t border-rose-900/10 text-left">
+          <p id="letter-signature" class="font-extrabold text-rose-600 text-sm"></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // ⚙️ بياناتك كلها جاهزة هنا
+    // =========================================================================
+    const CONFIG = {
+      secretDate: { day: 14, month: 11, year: 2024 },
+
+      songTitle: "أحمد بتشان - قابلتك امتى 🎵",
+      youtubeVideoId: "Dzbded6Hlb4",
+
+      firstDate: {
+        title: "اكتر صوره بحبها ✨",
+        image: "loke.jpg",
+        text: "احلي واجمل وحده شفتها عيني مش كلام انتي جوهره وسط البنات ف عيني انتي احلي وحده مفيش مقارنه بينك وبين اي وحده تانيه عارف ان انا محظوظ بيكي وبحلاوتك دي"
+      },
+
+      memories: [
+        {
+          image: "oen.jpg",
+          caption: "أحلى واول خروجة بعد ما عرفتك 8 سنين لما قعدنا نضحك بالساعات من غير ما نحس بالوقت كنت طاير من الفرح 🤍"
+        },
+        {
+          image: "toe.jpg",
+          caption: "الصورة دي تاني خروجه مع بعض كل مره بشوفك فيها بتبقا زي اول مره اشوفك بنبقا احلي اوقات حياتي ✨"
+        },
+        {
+          image: "ayd.jpg",
+          caption: "أحلى حاجة في حياتي إني عرفتك، وكل يوم بيمر عليا بحس إني محظوظ أوي إني معاكي 💖"
+        }
+      ],
+
+      boostMessages: [
+        "الفترة دي هتعدي زي ما غيرها عدى، وبكرة نضحك عليها سوا 🤍",
+        "إنتي أقوى بكتير مما تتخيلي، وأنا فخور بيكي في كل خطوة ✨",
+        "لو الدنيا كلها ضايقتك، افتكري إن فيه واحد هنا دايماً في ضهرك ومستعد يسمعك في أي وقت.",
+        "اضحكي عشان دي احلي حاجه بتفرحني 😊",
+        "مفيش حاجة تستاهل زعلك، وكل حاجة هتعدي، وأنا معاكي في كل حاجة.",
+        "خليكي دايماً فاكرة إنك مش لوحدك، وأنا جنبك في كل حاجة 💖"
+      ],
+
+      finalLetter: `حبيبتي،
+عارف إن الفترة دي صعبة عليكي وإنك شايلة هموم كتير، بس انتي قدها ومش لوحدك انا معاكي عايزك تعرفي قبل ماتكوني حبيبتي بحسك بنتي بجد نفسي اعوضك عن اي حاجه وحشه عديتي بيها وعد مني ولا هزعلك ولا هبعد عنك عشان انتي احلي حاجه ف حياتي والله انتي أغلى حاجة عندي، وانا عايزك تعرفي ان مهما حصل انا هفضل جنبك وهحميكي وهحاول اسعدك في كل وقت.
+
+إنتي أغلى حاجة في حياتي، وهفضل جنبك في الوحش قبل الحلو لحد ما الفترة دي تعدي وترجعي تضحكي من قلبك زي الأول وأكتر.
+
+بحبك أوي 🤍`,
+      signature: "— محمد"
+    };
+
+    // =========================================================================
+    // 🎵 تشغيل أغنية اليوتيوب في الخلفية
+    // =========================================================================
+    let ytPlayer = null;
+    let isPlayerReady = false;
+    let isPlaying = false;
+    let pendingPlay = false;
+
+    function onYouTubeIframeAPIReady() {
+      ytPlayer = new YT.Player("yt-player", {
+        height: "1",
+        width: "1",
+        videoId: CONFIG.youtubeVideoId,
+        playerVars: {
+          autoplay: 0,
+          controls: 0,
+          loop: 1,
+          playlist: CONFIG.youtubeVideoId,
+          playsinline: 1
+        },
+        events: {
+          onReady: () => {
+            isPlayerReady = true;
+            if (pendingPlay) {
+              ytPlayer.playVideo();
+              pendingPlay = false;
+            }
+          },
+          onStateChange: (e) => {
+            isPlaying = (e.data === YT.PlayerState.PLAYING);
+            updatePlayerUI();
+          }
+        }
+      });
+    }
+
+    function toggleMusic() {
+      if (!ytPlayer || !isPlayerReady) return;
+      if (isPlaying) {
+        ytPlayer.pauseVideo();
+      } else {
+        ytPlayer.playVideo();
+      }
+    }
+
+    function updatePlayerUI() {
+      const btn = document.getElementById("play-pause-btn");
+      const disc = document.getElementById("music-disc");
+      btn.textContent = isPlaying ? "⏸" : "▶";
+      disc.classList.toggle("disc-paused", !isPlaying);
+    }
+
+    // =========================================================================
+    // ✨ تأثير النجوم والفوانيس الطايرة
+    // =========================================================================
+    const canvas = document.getElementById("magic-canvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    const colors = ["rgba(255, 215, 130, ", "rgba(255, 160, 190, ", "rgba(255, 255, 255, "];
+    for (let i = 0; i < 65; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.8 + 0.8,
+        speedY: Math.random() * 0.45 + 0.15,
+        speedX: (Math.random() - 0.5) * 0.25,
+        alpha: Math.random() * 0.6 + 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+
+    function animateCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.y -= p.speedY;
+        p.x += p.speedX;
+        if (p.y < -10) {
+          p.y = canvas.height + 10;
+          p.x = Math.random() * canvas.width;
+        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.color + p.alpha + ")";
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = p.color + "0.8)";
+        ctx.fill();
+      });
+      requestAnimationFrame(animateCanvas);
+    }
+    animateCanvas();
+
+    // شرارات سحرية مع كل لمسة
+    function createSparkles(x, y) {
+      const sparkColors = ["#fde047", "#fda4af", "#ffffff", "#f472b6"];
+      for (let i = 0; i < 6; i++) {
+        const dot = document.createElement("div");
+        dot.className = "sparkle-dot";
+        const size = Math.random() * 5 + 3;
+        dot.style.width = size + "px";
+        dot.style.height = size + "px";
+        dot.style.left = x + "px";
+        dot.style.top = y + "px";
+        dot.style.background = sparkColors[Math.floor(Math.random() * sparkColors.length)];
+        dot.style.boxShadow = "0 0 8px " + dot.style.background;
+        dot.style.setProperty("--tx", (Math.random() - 0.5) * 60 + "px");
+        dot.style.setProperty("--ty", (Math.random() - 0.5) * 60 + "px");
+        document.body.appendChild(dot);
+        setTimeout(() => dot.remove(), 900);
+      }
+    }
+    document.addEventListener("pointerdown", (e) => createSparkles(e.clientX, e.clientY));
+
+    // =========================================================================
+    // 🚀 تشغيل الموقع والعدّاد
+    // =========================================================================
+    let currentMemoryIndex = 0;
+    let lastBoostIndex = -1;
+
+    document.getElementById("song-title-display").textContent = CONFIG.songTitle;
+    document.getElementById("first-date-title").textContent = CONFIG.firstDate.title;
+    document.getElementById("first-date-img").src = CONFIG.firstDate.image;
+    document.getElementById("final-letter-text").textContent = CONFIG.finalLetter;
+    document.getElementById("letter-signature").textContent = CONFIG.signature;
+    renderMemory(0);
+
+    function updateLoveCounter() {
+      const start = new Date(CONFIG.secretDate.year, CONFIG.secretDate.month - 1, CONFIG.secretDate.day);
+      const now = new Date();
+      const diff = Math.max(0, now - start);
+
+      document.getElementById("c-days").textContent = Math.floor(diff / (1000 * 60 * 60 * 24));
+      document.getElementById("c-hours").textContent = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      document.getElementById("c-mins").textContent = Math.floor((diff / (1000 * 60)) % 60);
+      document.getElementById("c-secs").textContent = Math.floor((diff / 1000) % 60);
+    }
+    setInterval(updateLoveCounter, 1000);
+    updateLoveCounter();
+
+    function unlockSite() {
+      const day = parseInt(document.getElementById("input-day").value);
+      const month = parseInt(document.getElementById("input-month").value);
+      const year = parseInt(document.getElementById("input-year").value);
+      const errorMsg = document.getElementById("error-msg");
+      const lockCard = document.getElementById("lock-card");
+
+      if (day === CONFIG.secretDate.day && month === CONFIG.secretDate.month && year === CONFIG.secretDate.year) {
+        if (ytPlayer && isPlayerReady) {
+          ytPlayer.playVideo();
+        } else {
+          pendingPlay = true;
+        }
+
+        confetti({
+          particleCount: 80,
+          spread: 90,
+          origin: { y: 0.6 },
+          colors: ["#fde047", "#fb7185", "#ffffff", "#f472b6"]
+        });
+
+        const lockScreen = document.getElementById("lock-screen");
+        const mainContent = document.getElementById("main-content");
+
+        lockScreen.classList.add("opacity-0", "scale-105");
+        setTimeout(() => {
+          lockScreen.style.display = "none";
+          mainContent.classList.remove("hidden");
+          setTimeout(() => {
+            mainContent.classList.remove("opacity-0");
+            startTypewriter(CONFIG.firstDate.text);
+          }, 60);
+        }, 700);
+      } else {
+        errorMsg.textContent = "لأ لأ.. ركزي شوية في التاريخ ده 😉";
+        errorMsg.classList.remove("opacity-0");
+        lockCard.classList.remove("animate-shake");
+        void lockCard.offsetWidth;
+        lockCard.classList.add("animate-shake");
+      }
+    }
+
+    function startTypewriter(text) {
+      const target = document.getElementById("typewriter-text");
+      let i = 0;
+      target.textContent = "";
+      const interval = setInterval(() => {
+        target.textContent += text.charAt(i);
+        i++;
+        if (i >= text.length) clearInterval(interval);
+      }, 40);
+    }
+
+    function renderMemory(index) {
+      const item = CONFIG.memories[index];
+      document.getElementById("memory-img").src = item.image;
+      document.getElementById("memory-caption").textContent = item.caption;
+      document.getElementById("memory-counter").textContent = `${index + 1} / ${CONFIG.memories.length} • اسحبي أو دوسي للصورة الجاية`;
+    }
+
+    function nextMemory(dir = "left") {
+      const card = document.getElementById("polaroid-card");
+      card.classList.add(dir === "left" ? "polaroid-exit-left" : "polaroid-exit-right");
+      setTimeout(() => {
+        currentMemoryIndex = (currentMemoryIndex + 1) % CONFIG.memories.length;
+        renderMemory(currentMemoryIndex);
+        card.classList.remove("polaroid-exit-left", "polaroid-exit-right");
+      }, 320);
+    }
+
+    const polaroidEl = document.getElementById("polaroid-card");
+    let touchStartX = 0;
+    polaroidEl.addEventListener("touchstart", (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
+    polaroidEl.addEventListener("touchend", (e) => {
+      const diffX = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(diffX) > 45) nextMemory(diffX < 0 ? "left" : "right");
+    });
+
+    function showBoost() {
+      const box = document.getElementById("boost-box");
+      let randomIndex;
+      do {
+        randomIndex = Math.floor(Math.random() * CONFIG.boostMessages.length);
+      } while (randomIndex === lastBoostIndex && CONFIG.boostMessages.length > 1);
+
+      lastBoostIndex = randomIndex;
+      box.textContent = CONFIG.boostMessages[randomIndex];
+      box.classList.remove("hidden");
+
+      confetti({
+        particleCount: 55,
+        spread: 70,
+        origin: { y: 0.7 },
+        colors: ["#fde047", "#fb7185", "#ffffff", "#f472b6"]
+      });
+    }
+
+    function openLetter() {
+      const wrapper = document.getElementById("envelope-wrapper");
+      const paper = document.getElementById("letter-paper");
+      wrapper.classList.add("opacity-0", "scale-90");
+      setTimeout(() => {
+        wrapper.classList.add("hidden");
+        paper.classList.remove("hidden");
+        confetti({
+          particleCount: 90,
+          spread: 100,
+          origin: { y: 0.8 },
+          colors: ["#fde047", "#fb7185", "#ffffff", "#c084fc"]
+        });
+      }, 300);
+    }
+  </script>
+  <script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
